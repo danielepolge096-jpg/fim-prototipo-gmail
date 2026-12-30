@@ -95,7 +95,16 @@ textarea{min-height:120px}
 <label for="ogg">Oggetto</label>
 <input id="ogg" type="text" name="oggetto" value="Segnalazione">
 <label for="testo">Descrizione della segnalazione</label>
-<textarea id="testo" name="testo"></textarea>
+<textarea id="testo" name="testo">Segnalazione:
+
+Luogo:
+Data e ora:
+
+Descrizione di quanto rilevato:
+
+Eventuali interventi già effettuati:
+
+Fotografie allegate: sì</textarea>
 <label for="foto">Fotografie dalla galleria (originali, massimo ${MAX_FOTO})</label>
 <input id="foto" type="file" name="foto" accept="image/*" multiple required>
 <div class="box" id="elenco">Nessuna foto selezionata</div>
