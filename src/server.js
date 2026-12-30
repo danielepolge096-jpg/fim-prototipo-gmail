@@ -169,7 +169,10 @@ export function creaServer(config, { fetchFn = fetch } = {}) {
       if (req.method === 'GET' && url.pathname === '/salute') {
         return invia(res, 200, 'ok', 'text/plain; charset=utf-8');
       }
-      if (!passwordValida(req.headers.authorization, config.password)) {
+      // Google deve poter raggiungere il callback OAuth senza la password Basic.
+      // La richiesta è comunque protetta da state monouso e PKCE verificati più sotto.
+      const callbackOAuth = req.method === 'GET' && url.pathname === '/callback';
+      if (!callbackOAuth && !passwordValida(req.headers.authorization, config.password)) {
         return invia(res, 401, 'Accesso richiesto.', 'text/plain; charset=utf-8', { 'WWW-Authenticate': 'Basic realm="Prototipo FIM"' });
       }
       if (req.method === 'GET' && url.pathname === '/') {
