@@ -1,4 +1,7 @@
-# Blueprint Render piano Free: nessun disco e nessun servizio a pagamento.
+# Blueprint per Render, piano GRATUITO. Nessun disco e nessun piano a pagamento.
+# Il servizio gratuito si addormenta dopo 15 minuti senza traffico (il primo accesso può impiegare circa un minuto).
+# Il collegamento Google non sta sul server: è un cookie cifrato nel browser del telefono.
+# Le variabili con sync: false vanno inserite a mano nella dashboard di Render.
 services:
   - type: web
     name: fim-prototipo-gmail

@@ -3,7 +3,9 @@ import { messaggioBase64Url } from './mime.js';
 
 const ENDPOINT_BOZZE = 'https://gmail.googleapis.com/gmail/v1/users/me/drafts';
 
-/** @returns {{draftId: string, messageId: string}} */
+/**
+ * @returns {{draftId: string, messageId: string}}
+ */
 export async function creaBozza(accessToken, messaggio, fetchFn = fetch) {
   const r = await fetchFn(ENDPOINT_BOZZE, {
     method: 'POST',
@@ -16,7 +18,7 @@ export async function creaBozza(accessToken, messaggio, fetchFn = fetch) {
   return { draftId: dati.id, messageId: dati.message?.id ?? '' };
 }
 
-/** Link candidato alla bozza nel web Gmail. Da verificare sull'app Android. */
+/** Link candidato alla bozza nel web Gmail. Da verificare sull'app Android: è il punto della prova. */
 export function linkBozza(messageId, indiceAccount = 0) {
   return `https://mail.google.com/mail/u/${indiceAccount}/#drafts?compose=${encodeURIComponent(messageId)}`;
 }

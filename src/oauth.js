@@ -1,4 +1,4 @@
-// Google OAuth 2.0 con Authorization Code + PKCE. Il prototipo usa solo la creazione di bozze.
+// Google OAuth 2.0 con Authorization Code + PKCE. Scope minimo: gmail.compose (bozze e invio; qui si usa solo la creazione di bozze).
 import { createHash, randomBytes } from 'node:crypto';
 
 export const SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
@@ -26,7 +26,7 @@ export function urlAutorizzazione({ clientId, redirectUri, challenge, state }) {
   return `${ENDPOINT_AUTH}?${p.toString()}`;
 }
 
-/** Scambio del codice o rinnovo del refresh token con il token endpoint. */
+/** Scambio del codice (o rinnovo del refresh token) con il token endpoint. Non registra mai i segreti. */
 export async function richiestaToken(corpo, fetchFn = fetch) {
   const r = await fetchFn(ENDPOINT_TOKEN, {
     method: 'POST',

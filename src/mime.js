@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 
 const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 const TIPI_ALLEGATO = ['image/jpeg', 'image/png', 'image/webp', 'image/heic'];
-/** Somma dei file originali prima della codifica base64. */
+/** Somma dei file originali prima della codifica base64 (base64 aggiunge circa un terzo): resta sotto il limite Gmail di 25 MB. */
 export const MAX_ALLEGATI_BYTE = 18 * 1024 * 1024;
 
 function senzaRitorni(valore, campo) {
@@ -37,7 +37,7 @@ function a76(testo) {
   return testo.match(/.{1,76}/g)?.join('\r\n') ?? '';
 }
 
-/** Nome sicuro e unico nel messaggio. */
+/** Nome sicuro e unico nel messaggio. Con l'estensione rilevata dal contenuto, se presente. */
 function nomiUnivoci(allegati) {
   const usati = new Set();
   return allegati.map((a) => {

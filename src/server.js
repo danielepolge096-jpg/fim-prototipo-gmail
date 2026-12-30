@@ -1,7 +1,8 @@
 // Server del prototipo. Nessuna rotta invia email: esiste solo la creazione di bozze.
-// Tutte le rotte richiedono la password di accesso (HTTP Basic), tranne /salute.
+// Tutte le rotte richiedono la password di accesso (HTTP Basic), tranne /salute (controllo di Render).
 import http from 'node:http';
-import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { timingSafeEqual } from 'node:crypto';
 import { cifra, decifra } from './cifratura.js';
@@ -11,10 +12,11 @@ import { riconosciFormato } from './immagini.js';
 import { MAX_ALLEGATI_BYTE } from './mime.js';
 
 const QUI = dirname(fileURLToPath(import.meta.url));
+const RADICE = resolve(QUI, '..');
 const NOME_COOKIE = 'fim_gmail';
-const ETA_COOKIE_S = 30 * 24 * 3600;
+const ETA_COOKIE_S = 30 * 24 * 3600; // 30 giorni: il token Google può scadere prima (vedi README)
 const SCADENZA_STATO_MS = 10 * 60 * 1000;
-const LIMITE_RICHIESTA = MAX_ALLEGATI_BYTE + 2 * 1024 * 1024;
+const LIMITE_RICHIESTA = MAX_ALLEGATI_BYTE + 2 * 1024 * 1024; // allegati più intestazioni del modulo
 const MAX_FOTO = 10;
 
 const MESSAGGI = {
@@ -30,6 +32,7 @@ const MESSAGGI = {
   prototipo_errore: 'Errore del prototipo. Riprova; se continua, controlla i log di Render.',
 };
 
+/** Confronto a tempo costante della password di accesso. */
 export function passwordValida(intestazione, attesa) {
   if (!attesa || !intestazione?.startsWith('Basic ')) return false;
   const ricevuta = Buffer.from(intestazione.slice(6), 'base64').toString('utf8');
@@ -39,6 +42,7 @@ export function passwordValida(intestazione, attesa) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** Blocco CSRF: la richiesta deve arrivare dallo stesso sito (il browser invia Basic auth in automatico). */
 function origineConsentita(req) {
   const host = req.headers.host ?? '';
   const origine = req.headers.origin;
@@ -48,6 +52,7 @@ function origineConsentita(req) {
   return true;
 }
 
+/** Il token cifrato (AES-256-GCM con TOKEN_KEY) vive nel cookie del browser, non sul server. */
 function cifraPerCookie(refresh, chiave) {
   return Buffer.from(JSON.stringify(cifra(refresh, chiave)), 'utf8').toString('base64url');
 }
@@ -137,7 +142,7 @@ $('f').addEventListener('submit',async(e)=>{
 </script></body></html>`;
 
 export function creaServer(config, { fetchFn = fetch } = {}) {
-  const attesa = new Map();
+  const attesa = new Map(); // state -> { verifier, creato }
   const invia = (res, stato, dati, tipo = 'application/json; charset=utf-8', extra = {}) => {
     res.writeHead(stato, { 'Content-Type': tipo, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
     res.end(typeof dati === 'string' ? dati : JSON.stringify(dati));
@@ -253,6 +258,7 @@ export function creaServer(config, { fetchFn = fetch } = {}) {
       }
       return invia(res, 404, { errore: 'non_trovato' });
     } catch (errore) {
+      // Il dettaglio resta nel log: nessun token, nessun corpo di richiesta o risposta.
       if (errore?.codice) return invia(res, errore.codice, { errore: errore.message });
       console.error('[PROTOTIPO_ERRORE]', String(errore?.message ?? errore).slice(0, 200));
       return invia(res, 500, { errore: 'prototipo_errore' });
@@ -260,7 +266,7 @@ export function creaServer(config, { fetchFn = fetch } = {}) {
   });
 }
 
-// Avvio diretto. Su Render le variabili arrivano dall'ambiente.
+// Avvio diretto. Su Render le variabili arrivano dall'ambiente; in locale si può usare --env-file.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const config = {
     clientId: process.env.GOOGLE_CLIENT_ID ?? '',
