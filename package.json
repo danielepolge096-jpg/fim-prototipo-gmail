@@ -1,0 +1,15 @@
+{
+  "name": "prototipo-gmail-bozza",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototipo isolato: bozza Gmail con allegati tramite Gmail API. Non è la PWA FIM FUTURE 2035.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"test/*.test.mjs\"",
+    "start:locale": "node --env-file=.env src/server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
